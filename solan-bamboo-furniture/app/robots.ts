@@ -1,2 +1,16 @@
 import type { MetadataRoute } from 'next';
-export default function robots(): MetadataRoute.Robots { const base=process.env.NEXT_PUBLIC_SITE_URL||'https://YOUR-DOMAIN.example'; return {rules:{userAgent:'*',allow:'/',disallow:'/admin'},sitemap:`${base}/sitemap.xml`}; }
+
+export default function robots(): MetadataRoute.Robots {
+  const base =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    'https://solanbamboo.in';
+
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: '/admin',
+    },
+    sitemap: `${base}/sitemap.xml`,
+  };
+}
