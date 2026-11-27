@@ -5,7 +5,7 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
-  User,
+  type User,
 } from 'firebase/auth';
 import { auth, firebaseConfigured } from '@/lib/firebase';
 import { LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
@@ -13,13 +13,14 @@ import { LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
 export default function Admin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [user, setUser] = useState<User | null>(auth?.currentUser ?? null);
+  const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState('');
   const [hindi, setHindi] = useState(false);
 
   useEffect(() => {
     if (!firebaseConfigured || !auth) return;
 
+    setUser(auth.currentUser);
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
     });
@@ -30,10 +31,12 @@ export default function Admin() {
   async function login(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!auth) {
-      setError('Firebase Authentication is not initialized.');
+
+    if (!firebaseConfigured || !auth) {
+      setError('Firebase is not configured yet.');
       return;
     }
+
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
       setUser(result.user);
@@ -59,18 +62,21 @@ export default function Admin() {
             {hindi ? 'English' : 'हिन्दी'}
           </button>
         </div>
+
         <p className="eyebrow">
           <span /> SECURE ADMIN AREA
         </p>
+
         <h1>
           {hindi ? 'वेबसाइट प्रशासन' : 'Website'}{' '}
           <em>{hindi ? 'Admin' : '管理 / Admin'}</em>
         </h1>
+
         {!firebaseConfigured ? (
           <div className="setup-alert">
             {hindi
-              ? 'Firebase अभी सेट नहीं है।'
-              : 'Firebase is not configured yet. Copy'}{' '}
+              ? 'Firebase अभी सेट नहीं है। '
+              : 'Firebase is not configured yet. Copy '}
             <code>.env.example</code> to <code>.env.local</code> and add your
             Firebase project settings.
           </div>
